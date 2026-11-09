@@ -45,6 +45,25 @@ const mix = (a: string, b: string, t: number) => {
 
 const BLEND_FROM = 0.75;
 
+// [progress, heat]: a short white flash, a long yellow burn, then orange, red and embers.
+const EXPLOSION: [number, number][] = [
+  [0, 1.1],
+  [0.1, 1],
+  [0.5, 0.85],
+  [0.7, 0.45],
+  [1, -1],
+];
+
+const sparkle = (t: number) => Math.max(0, noise(t * 20 + 500) * 2 - 1) * 0.35;
+
+const explosionHeat = (p: number) => {
+  const i = EXPLOSION.findIndex(([at]) => at >= p);
+  if (i <= 0) return EXPLOSION[0][1];
+  const [a, ha] = EXPLOSION[i - 1];
+  const [b, hb] = EXPLOSION[i];
+  return lerp(ha, hb, (p - a) / (b - a));
+};
+
 const ember = (hex: string) => {
   const { r, g, b } = hexToRgb(hex);
   return rgbToHex(
@@ -74,7 +93,13 @@ export function fireColor(
     return heatToColor(clamp(0.5 + (n - 0.5) * 1.2, 0, 1), palette);
   const p = duration > 0 ? clamp(current / duration, 0, 1) : 0;
   const color = heatToColor(
-    clamp(1.25 - 2.25 * p * p * p + (n - 0.5) * 0.2, -1, 1.25),
+    clamp(
+      explosionHeat(p) +
+        (n - 0.5) * 0.2 +
+        sparkle(current) * Math.max(0, 1 - p * 2),
+      -1,
+      1.15,
+    ),
     palette,
   );
   if (!next || p <= BLEND_FROM) return color;

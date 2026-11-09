@@ -110,6 +110,28 @@ fn fire_noise(t: f64) -> f64 {
 
 const NEXT_GAP_S: f64 = 0.05;
 const BLEND_FROM: f64 = 0.75;
+const EXPLOSION: [(f64, f64); 5] = [
+  (0.0, 1.1),
+  (0.1, 1.0),
+  (0.5, 0.85),
+  (0.7, 0.45),
+  (1.0, -1.0),
+];
+
+fn sparkle(t: f64) -> f64 {
+  (fire_noise(t * 20.0 + 500.0) * 2.0 - 1.0).max(0.0) * 0.35
+}
+
+fn explosion_heat(p: f64) -> f64 {
+  match EXPLOSION.iter().position(|&(at, _)| at >= p) {
+    None | Some(0) => EXPLOSION[0].1,
+    Some(i) => {
+      let (a, ha) = EXPLOSION[i - 1];
+      let (b, hb) = EXPLOSION[i];
+      lerp(ha, hb, (p - a) / (b - a))
+    }
+  }
+}
 
 fn handle_fire(
   params: &serde_json::Value,
@@ -135,7 +157,8 @@ fn handle_fire(
   let heat = if steady {
     (0.5 + (n - 0.5) * 1.2).clamp(0.0, 1.0)
   } else {
-    (1.25 - 2.25 * p * p * p + (n - 0.5) * 0.2).clamp(-1.0, 1.25)
+    (explosion_heat(p) + (n - 0.5) * 0.2 + sparkle(current) * (1.0 - p * 2.0).max(0.0))
+      .clamp(-1.0, 1.15)
   };
   let color = if heat < 0.0 {
     mix(
@@ -200,7 +223,7 @@ mod tests {
       .iter()
       .map(|&t| rgb_to_hex(handle_fire(&json!({}), 3.0, t, None)))
       .collect();
-    assert_eq!(burst, ["#ffe16a", "#ffe786", "#ffd21e", "#780900"]);
+    assert_eq!(burst, ["#ffcf0e", "#ffde5c", "#ffb700", "#6f0900"]);
     let steady: Vec<String> = [0.1, 0.77, 5.2]
       .iter()
       .map(|&t| {
@@ -231,7 +254,7 @@ mod tests {
       .iter()
       .map(|&t| rgb_to_hex(compute_color(&effects, t).unwrap()))
       .collect();
-    assert_eq!(at, ["#ff6f00", "#e43a01", "#40aa05", "#00ff07"]);
+    assert_eq!(at, ["#ff6200", "#de2c01", "#39aa05", "#00ff07"]);
     let alone = compute_color(&effects[..1], 12.9).unwrap();
     assert_eq!(alone, handle_fire(&json!({}), 3.0, 2.9, None));
   }
