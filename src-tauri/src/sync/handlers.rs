@@ -108,7 +108,15 @@ fn fire_noise(t: f64) -> f64 {
   )
 }
 
-fn handle_fire(params: &serde_json::Value, duration: f64, current: f64) -> [u8; 3] {
+const NEXT_GAP_S: f64 = 0.05;
+const BLEND_FROM: f64 = 0.75;
+
+fn handle_fire(
+  params: &serde_json::Value,
+  duration: f64,
+  current: f64,
+  next: Option<[u8; 3]>,
+) -> [u8; 3] {
   let [deep, mid, light] = match params["shade"].as_str() {
     Some("yellow") => ["#ff9900", "#ffcc00", "#ffff00"],
     Some("blue") => ["#0000ff", "#0050ff", "#00ffff"],
@@ -118,23 +126,45 @@ fn handle_fire(params: &serde_json::Value, duration: f64, current: f64) -> [u8; 
   }
   .map(hex_to_rgb);
   let n = 0.65 * fire_noise(current * 12.0) + 0.35 * fire_noise(current * 29.0 + 1000.0);
-  let heat = if params["mode"].as_str() == Some("steady") {
+  let steady = params["mode"].as_str() == Some("steady");
+  let p = if duration > 0.0 {
+    (current / duration).clamp(0.0, 1.0)
+  } else {
+    0.0
+  };
+  let heat = if steady {
     (0.5 + (n - 0.5) * 1.2).clamp(0.0, 1.0)
   } else {
-    let p = if duration > 0.0 {
-      (current / duration).clamp(0.0, 1.0)
-    } else {
-      0.0
-    };
-    (1.25 * (1.0 - p).powf(1.5) + (n - 0.5) * 0.5).clamp(0.0, 1.25)
+    (1.25 - 2.25 * p + (n - 0.5) * 0.2).clamp(-1.0, 1.25)
   };
-  if heat <= 0.5 {
+  let color = if heat < 0.0 {
+    mix(
+      deep.map(|c| (c as f64 * 0.35).round() as u8),
+      deep,
+      heat + 1.0,
+    )
+  } else if heat <= 0.5 {
     mix(deep, mid, heat * 2.0)
   } else if heat <= 1.0 {
     mix(mid, light, (heat - 0.5) * 2.0)
   } else {
     mix(light, [255, 255, 255], (heat - 1.0) * 2.4)
+  };
+  match next {
+    Some(next) if !steady && p > BLEND_FROM => {
+      let s = (p - BLEND_FROM) / (1.0 - BLEND_FROM);
+      mix(color, next, s * s * (3.0 - 2.0 * s))
+    }
+    _ => color,
   }
+}
+
+fn next_start_color(effects: &[SyncEffect], effect: &SyncEffect) -> Option<[u8; 3]> {
+  let next = effects
+    .iter()
+    .filter(|e| !std::ptr::eq(*e, effect) && (e.from - effect.to).abs() <= NEXT_GAP_S)
+    .min_by(|a, b| a.from.total_cmp(&b.from))?;
+  compute_color(std::slice::from_ref(next), next.from)
 }
 
 pub fn compute_color(effects: &[SyncEffect], time: f64) -> Option<[u8; 3]> {
@@ -147,7 +177,12 @@ pub fn compute_color(effects: &[SyncEffect], time: f64) -> Option<[u8; 3]> {
     EffectType::Color => handle_color(&effect.params),
     EffectType::Fade => handle_fade(&effect.params, duration, current),
     EffectType::Flash => handle_flash(&effect.params, current),
-    EffectType::Fire => handle_fire(&effect.params, duration, current),
+    EffectType::Fire => handle_fire(
+      &effect.params,
+      duration,
+      current,
+      next_start_color(effects, effect),
+    ),
     EffectType::Blackout => [0, 0, 0],
   };
 
@@ -163,9 +198,9 @@ mod tests {
   fn fire_matches_the_editor_preview() {
     let burst: Vec<String> = [0.0, 0.4, 1.3, 2.9]
       .iter()
-      .map(|&t| rgb_to_hex(handle_fire(&json!({}), 3.0, t)))
+      .map(|&t| rgb_to_hex(handle_fire(&json!({}), 3.0, t, None)))
       .collect();
-    assert_eq!(burst, ["#ffd323", "#ffc100", "#ff6400", "#ff1400"]);
+    assert_eq!(burst, ["#ffe16a", "#ffbd00", "#ff3e00", "#610800"]);
     let steady: Vec<String> = [0.1, 0.77, 5.2]
       .iter()
       .map(|&t| {
@@ -173,9 +208,31 @@ mod tests {
           &json!({"mode":"steady","shade":"blue"}),
           10.0,
           t,
+          None,
         ))
       })
       .collect();
     assert_eq!(steady, ["#0047ff", "#0042ff", "#0030ff"]);
+  }
+
+  #[test]
+  fn fire_explosion_blends_into_the_next_effect() {
+    let effect = |from: f64, to: f64, effect_type, params| SyncEffect {
+      from,
+      to,
+      effect_type,
+      params,
+    };
+    let effects = [
+      effect(10.0, 13.0, EffectType::Fire, json!({})),
+      effect(13.0, 15.0, EffectType::Color, json!({"color":"#00ff07"})),
+    ];
+    let at: Vec<String> = [12.0, 12.4, 12.7, 13.0]
+      .iter()
+      .map(|&t| rgb_to_hex(compute_color(&effects, t).unwrap()))
+      .collect();
+    assert_eq!(at, ["#cf1000", "#912601", "#2aa805", "#00ff07"]);
+    let alone = compute_color(&effects[..1], 12.9).unwrap();
+    assert_eq!(alone, handle_fire(&json!({}), 3.0, 2.9, None));
   }
 }

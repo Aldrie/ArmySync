@@ -43,24 +43,43 @@ const mix = (a: string, b: string, t: number) => {
   );
 };
 
+const BLEND_FROM = 0.75;
+
+const ember = (hex: string) => {
+  const { r, g, b } = hexToRgb(hex);
+  return rgbToHex(
+    Math.round(r * 0.35),
+    Math.round(g * 0.35),
+    Math.round(b * 0.35),
+  );
+};
+
 const heatToColor = (heat: number, [deep, mid, light]: Palette) => {
+  if (heat < 0) return mix(ember(deep), deep, heat + 1);
   if (heat <= 0.5) return mix(deep, mid, heat * 2);
   if (heat <= 1) return mix(mid, light, (heat - 0.5) * 2);
   return mix(light, '#ffffff', (heat - 1) * 2.4);
 };
 
+// The lightsticks blend into the next effect's color (see next_start_color in handlers.rs); the editor strip never does.
 export function fireColor(
   params: Record<string, unknown>,
   duration: number,
   current: number,
+  next?: string,
 ): string {
   const palette = SHADES[params.shade as string] ?? SHADES.fire;
   const n = flicker(current);
   if (params.mode === 'steady')
     return heatToColor(clamp(0.5 + (n - 0.5) * 1.2, 0, 1), palette);
   const p = duration > 0 ? clamp(current / duration, 0, 1) : 0;
-  const envelope = 1.25 * Math.pow(1 - p, 1.5);
-  return heatToColor(clamp(envelope + (n - 0.5) * 0.5, 0, 1.25), palette);
+  const color = heatToColor(
+    clamp(1.25 - 2.25 * p + (n - 0.5) * 0.2, -1, 1.25),
+    palette,
+  );
+  if (!next || p <= BLEND_FROM) return color;
+  const s = (p - BLEND_FROM) / (1 - BLEND_FROM);
+  return mix(color, next, s * s * (3 - 2 * s));
 }
 
 const PREVIEW_SECONDS = 2;
