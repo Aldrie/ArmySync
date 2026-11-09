@@ -135,7 +135,7 @@ fn handle_fire(
   let heat = if steady {
     (0.5 + (n - 0.5) * 1.2).clamp(0.0, 1.0)
   } else {
-    (1.25 - 2.25 * p + (n - 0.5) * 0.2).clamp(-1.0, 1.25)
+    (1.25 - 2.25 * p * p * p + (n - 0.5) * 0.2).clamp(-1.0, 1.25)
   };
   let color = if heat < 0.0 {
     mix(
@@ -200,7 +200,7 @@ mod tests {
       .iter()
       .map(|&t| rgb_to_hex(handle_fire(&json!({}), 3.0, t, None)))
       .collect();
-    assert_eq!(burst, ["#ffe16a", "#ffbd00", "#ff3e00", "#610800"]);
+    assert_eq!(burst, ["#ffe16a", "#ffe786", "#ffd21e", "#780900"]);
     let steady: Vec<String> = [0.1, 0.77, 5.2]
       .iter()
       .map(|&t| {
@@ -231,7 +231,7 @@ mod tests {
       .iter()
       .map(|&t| rgb_to_hex(compute_color(&effects, t).unwrap()))
       .collect();
-    assert_eq!(at, ["#cf1000", "#912601", "#2aa805", "#00ff07"]);
+    assert_eq!(at, ["#ff6f00", "#e43a01", "#40aa05", "#00ff07"]);
     let alone = compute_color(&effects[..1], 12.9).unwrap();
     assert_eq!(alone, handle_fire(&json!({}), 3.0, 2.9, None));
   }

@@ -6,9 +6,9 @@ describe('fireColor', () => {
   it('matches the Rust engine sample for sample', () => {
     expect([0, 0.4, 1.3, 2.9].map((t) => fireColor({}, 3, t))).toEqual([
       '#ffe16a',
-      '#ffbd00',
-      '#ff3e00',
-      '#610800',
+      '#ffe786',
+      '#ffd21e',
+      '#780900',
     ]);
     expect(
       [0.1, 0.77, 5.2].map((t) =>
@@ -16,7 +16,7 @@ describe('fireColor', () => {
       ),
     ).toEqual(['#0047ff', '#0042ff', '#0030ff']);
     expect([2, 2.4, 2.7, 3].map((t) => fireColor({}, 3, t, '#00ff07'))).toEqual(
-      ['#cf1000', '#912601', '#2aa805', '#00ff07'],
+      ['#ff6f00', '#e43a01', '#40aa05', '#00ff07'],
     );
   });
 

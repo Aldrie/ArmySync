@@ -74,7 +74,7 @@ export function fireColor(
     return heatToColor(clamp(0.5 + (n - 0.5) * 1.2, 0, 1), palette);
   const p = duration > 0 ? clamp(current / duration, 0, 1) : 0;
   const color = heatToColor(
-    clamp(1.25 - 2.25 * p + (n - 0.5) * 0.2, -1, 1.25),
+    clamp(1.25 - 2.25 * p * p * p + (n - 0.5) * 0.2, -1, 1.25),
     palette,
   );
   if (!next || p <= BLEND_FROM) return color;
