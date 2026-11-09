@@ -65,6 +65,7 @@ const PAD_COLOR_COUNT: Record<PadKind, number> = {
   color: 1,
   strobe: 2,
   fade: 2,
+  fire: 0,
   blackout: 0,
 };
 
@@ -155,7 +156,11 @@ function isPad(value: unknown): value is Pad {
     isPadKind(value.kind) &&
     isHexList(value.colors) &&
     value.colors.length === PAD_COLOR_COUNT[value.kind] &&
-    isOptionalNumber(value.bpm)
+    isOptionalNumber(value.bpm) &&
+    (value.mode === undefined ||
+      value.mode === 'explosion' ||
+      value.mode === 'steady') &&
+    (value.shade === undefined || isString(value.shade))
   );
 }
 

@@ -6,13 +6,17 @@ export const BORAHAE = {
   glow: '#a55cff',
 } as const;
 
-export type PadKind = 'color' | 'strobe' | 'fade' | 'blackout';
+export type PadKind = 'color' | 'strobe' | 'fade' | 'fire' | 'blackout';
+
+export type FireMode = 'explosion' | 'steady';
 
 export interface Pad {
   id: string;
   kind: PadKind;
   colors: string[];
   bpm?: number;
+  mode?: FireMode;
+  shade?: string;
 }
 
 export interface Profile {
@@ -88,6 +92,11 @@ function effectOf(pad: Pad): Pick<EffectInstance, 'type' | 'params'> {
       return {
         type: 'fade',
         params: { startColor: pad.colors[0], endColor: pad.colors[1] },
+      };
+    case 'fire':
+      return {
+        type: 'fire',
+        params: { mode: pad.mode ?? 'explosion', shade: pad.shade ?? 'fire' },
       };
     case 'blackout':
       return { type: 'blackout', params: {} };

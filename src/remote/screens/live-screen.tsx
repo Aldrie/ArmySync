@@ -17,6 +17,7 @@ import {
   glowOf,
   isBorahaePad,
   padBackground,
+  padLabel,
   padLook,
 } from '../look';
 import { type RemoteState, useRemoteStore } from '../store';
@@ -174,11 +175,7 @@ export default function LiveScreen() {
           <button
             key={pad.id}
             type="button"
-            aria-label={
-              isBorahaePad(pad)
-                ? 'Borahae'
-                : [pad.kind, ...pad.colors].join(' ')
-            }
+            aria-label={padLabel(pad)}
             ref={(el) => {
               if (el) padEls.current.set(pad.id, el);
               return () => {

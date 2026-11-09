@@ -7,7 +7,7 @@ const clamp = (v: number, min: number, max: number) =>
 
 type Palette = [deep: string, mid: string, light: string];
 
-const SHADES: Record<string, Palette> = {
+export const FIRE_SHADES: Record<string, Palette> = {
   fire: ['#ff1400', '#ff6600', '#ffcc00'],
   yellow: ['#ff9900', '#ffcc00', '#ffff00'],
   blue: ['#0000ff', '#0050ff', '#00ffff'],
@@ -87,7 +87,7 @@ export function fireColor(
   current: number,
   next?: string,
 ): string {
-  const palette = SHADES[params.shade as string] ?? SHADES.fire;
+  const palette = FIRE_SHADES[params.shade as string] ?? FIRE_SHADES.fire;
   const n = flicker(current);
   if (params.mode === 'steady')
     return heatToColor(clamp(0.5 + (n - 0.5) * 1.2, 0, 1), palette);

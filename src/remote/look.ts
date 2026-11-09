@@ -1,4 +1,5 @@
 import { getEffectDefinition } from '../domains/effects';
+import { FIRE_SHADES } from '../domains/effects/definitions/fire';
 import {
   BORAHAE,
   displayColor,
@@ -20,8 +21,15 @@ export const isBorahaePad = (pad: Pad) =>
 
 export function glowOf(pad: Pad): string | null {
   if (pad.kind === 'blackout') return null;
+  if (pad.kind === 'fire')
+    return (FIRE_SHADES[pad.shade ?? 'fire'] ?? FIRE_SHADES.fire)[1];
   return isBorahae(pad.colors[0]) ? BORAHAE.glow : pad.colors[0];
 }
+
+export const padLabel = (pad: Pad) =>
+  isBorahaePad(pad)
+    ? 'Borahae'
+    : [pad.kind, pad.mode, pad.shade, ...pad.colors].filter(Boolean).join(' ');
 
 export function edgeShadow(color: string | null): string {
   if (!color) return 'none';

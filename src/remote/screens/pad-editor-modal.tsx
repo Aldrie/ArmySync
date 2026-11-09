@@ -2,9 +2,11 @@ import { EyeOff, Heart, Pipette, X } from 'lucide-react';
 import { useState } from 'react';
 import { HexColorInput, HexColorPicker } from 'react-colorful';
 
+import { FIRE_SHADES } from '../../domains/effects/definitions/fire';
 import { STICK_SWATCHES } from '../../domains/lightstick/swatches';
 import {
   displayColor,
+  type FireMode,
   isBorahae,
   type Pad,
   type PadKind,
@@ -29,6 +31,11 @@ const KINDS: { kind: PadKind; label: string; hint: string }[] = [
     hint: 'Goes from the start color to the end color over the time you hold.',
   },
   {
+    kind: 'fire',
+    label: 'Fire',
+    hint: 'Explosion bursts and burns down over the time you hold; Steady flickers until you let go.',
+  },
+  {
     kind: 'blackout',
     label: 'Blackout',
     hint: 'Turns the light off while your finger is on the pad.',
@@ -39,8 +46,14 @@ const SLOT_LABELS: Record<PadKind, string[]> = {
   color: ['Color'],
   strobe: ['Color A', 'Color B'],
   fade: ['Start color', 'End color'],
+  fire: [],
   blackout: [],
 };
+
+const FIRE_MODES: { mode: FireMode; label: string }[] = [
+  { mode: 'explosion', label: 'Explosion' },
+  { mode: 'steady', label: 'Steady' },
+];
 
 const RING = '0 0 0 2px #1c1b1b, 0 0 0 4px #e1b6ff';
 const IDLE_RING = 'inset 0 0 0 1px rgba(255,255,255,0.2)';
@@ -79,6 +92,8 @@ export default function PadEditorModal({
     pad.colors[1] ?? '#ffffff',
   ]);
   const [bpm, setBpm] = useState(pad.bpm ?? 180);
+  const [mode, setMode] = useState<FireMode>(pad.mode ?? 'explosion');
+  const [shade, setShade] = useState(pad.shade ?? 'fire');
   const [slot, setSlot] = useState(0);
   const [custom, setCustom] = useState(false);
 
@@ -88,6 +103,7 @@ export default function PadEditorModal({
     kind,
     colors: colors.slice(0, slotLabels.length),
     ...(kind === 'strobe' && { bpm }),
+    ...(kind === 'fire' && { mode, shade }),
   };
   const current = colors[slot];
   const setColor = (hex: string) =>
@@ -137,7 +153,7 @@ export default function PadEditorModal({
             <div
               role="group"
               aria-label="Effect type"
-              className="grid flex-1 grid-cols-4 gap-0.5 rounded-[10px] bg-[#131313] p-[3px]"
+              className="grid flex-1 grid-cols-5 gap-0.5 rounded-[10px] bg-[#131313] p-[3px]"
             >
               {KINDS.map((k) => (
                 <button
@@ -257,6 +273,52 @@ export default function PadEditorModal({
                   </button>
                 </div>
               )}
+            </div>
+          )}
+
+          {kind === 'fire' && (
+            <div className="flex flex-col gap-3">
+              <div
+                role="group"
+                aria-label="Fire mode"
+                className="grid w-[220px] grid-cols-2 gap-0.5 rounded-[10px] bg-[#131313] p-[3px]"
+              >
+                {FIRE_MODES.map((m) => (
+                  <button
+                    key={m.mode}
+                    type="button"
+                    aria-pressed={mode === m.mode}
+                    onClick={() => setMode(m.mode)}
+                    className={cn(
+                      'h-9 rounded-lg text-xs font-semibold text-[#cec3d0]',
+                      mode === m.mode && 'bg-[#2a2a2a] text-[#e1b6ff]',
+                    )}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              <div
+                role="group"
+                aria-label="Fire shade"
+                className="grid grid-cols-5 gap-2"
+              >
+                {Object.entries(FIRE_SHADES).map(([name, colors]) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={shade === name}
+                    onClick={() => setShade(name)}
+                    className="flex h-10 items-center justify-center rounded-[10px] text-xs font-semibold text-white capitalize [text-shadow:0_0_3px_rgba(0,0,0,0.9)]"
+                    style={{
+                      background: `linear-gradient(to right, ${colors.join(', ')})`,
+                      boxShadow: shade === name ? RING : IDLE_RING,
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 

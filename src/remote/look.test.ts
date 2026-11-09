@@ -20,6 +20,9 @@ it('glows Borahae in its glow color, fades in the start color, blackout not at a
   expect(glowOf(borahae)).toBe('#a55cff');
   expect(glowOf(fade)).toBe('#4d7bff');
   expect(glowOf(blackout)).toBeNull();
+  expect(glowOf({ id: 'x', kind: 'fire', colors: [], shade: 'blue' })).toBe(
+    '#0050ff',
+  );
 });
 
 it('builds the screen edge shadow from the glow color', () => {

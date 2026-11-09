@@ -73,6 +73,23 @@ describe('padToEffect', () => {
     });
   });
 
+  it('maps a fire pad, defaulting to a fire explosion', () => {
+    const steady: Pad = {
+      id: 'p',
+      kind: 'fire',
+      colors: [],
+      mode: 'steady',
+      shade: 'blue',
+    };
+    expect(padToEffect(steady, 1, 2, 'e')).toMatchObject({
+      type: 'fire',
+      params: { mode: 'steady', shade: 'blue' },
+    });
+    expect(
+      padToEffect({ id: 'p', kind: 'fire', colors: [] }, 1, 2, 'e').params,
+    ).toEqual({ mode: 'explosion', shade: 'fire' });
+  });
+
   it('maps a blackout pad', () => {
     const pad: Pad = { id: 'p', kind: 'blackout', colors: [] };
     expect(padToEffect(pad, 1, 2, 'e')).toEqual({

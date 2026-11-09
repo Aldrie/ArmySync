@@ -80,6 +80,7 @@ it('parses profiles-save', () => {
         { id: 'b', kind: 'strobe', colors: ['#ffffff', '#000000'], bpm: 180 },
         { id: 'c', kind: 'fade', colors: ['#4d7bff', '#b45cff'] },
         { id: 'd', kind: 'blackout', colors: [] },
+        { id: 'e', kind: 'fire', colors: [], mode: 'steady', shade: 'blue' },
       ],
     },
   ];
@@ -151,6 +152,10 @@ it.each([
       colors: ['#ffffff', '#000000'],
       bpm: null,
     }),
+  ],
+  [
+    'fire pad with unknown mode',
+    profilesSave({ id: 'a', kind: 'fire', colors: [], mode: 'boom' }),
   ],
   [
     'non-boolean idleBlackout',

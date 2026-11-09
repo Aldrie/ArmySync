@@ -11,7 +11,7 @@ import {
   type Pad,
   type Profile,
 } from '../../domains/remote';
-import { isBorahaePad, padBackground, padLook } from '../look';
+import { isBorahaePad, padBackground, padLabel, padLook } from '../look';
 import { useRemoteStore } from '../store';
 import PadEditorModal from './pad-editor-modal';
 import { ProfileSwitcher } from './profiles-dialog';
@@ -33,9 +33,7 @@ function EditPad({
     index,
     transition: null,
   });
-  const label = isBorahaePad(pad)
-    ? 'Borahae'
-    : [pad.kind, ...pad.colors].join(' ');
+  const label = padLabel(pad);
 
   return (
     <div
