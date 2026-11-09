@@ -6,6 +6,7 @@ pub enum EffectType {
   Color,
   Fade,
   Flash,
+  Fire,
   Blackout,
 }
 
@@ -83,6 +84,59 @@ fn handle_flash(params: &serde_json::Value, current: f64) -> [u8; 3] {
   hex_to_rgb(colors.get(index).unwrap_or(&"#ffffff"))
 }
 
+fn mix(a: [u8; 3], b: [u8; 3], t: f64) -> [u8; 3] {
+  [0, 1, 2].map(|i| lerp(a[i] as f64, b[i] as f64, t).round() as u8)
+}
+
+// Must stay bit-identical to hash in src/domains/effects/definitions/fire.ts so the preview matches the lightsticks.
+fn fire_hash(n: u32) -> f64 {
+  let mut x = n;
+  x = (x ^ (x >> 16)).wrapping_mul(0x7feb_352d);
+  x = (x ^ (x >> 15)).wrapping_mul(0x846c_a68b);
+  x ^= x >> 16;
+  x as f64 / 4_294_967_296.0
+}
+
+fn fire_noise(t: f64) -> f64 {
+  let k = t.floor();
+  let f = t - k;
+  let k = k as u32;
+  lerp(
+    fire_hash(k),
+    fire_hash(k.wrapping_add(1)),
+    f * f * (3.0 - 2.0 * f),
+  )
+}
+
+fn handle_fire(params: &serde_json::Value, duration: f64, current: f64) -> [u8; 3] {
+  let [deep, mid, light] = match params["shade"].as_str() {
+    Some("yellow") => ["#ff9900", "#ffcc00", "#ffff00"],
+    Some("blue") => ["#0000ff", "#0050ff", "#00ffff"],
+    Some("green") => ["#00a000", "#00ff07", "#92ff00"],
+    Some("purple") => ["#3f00ff", "#8000ff", "#ff00ff"],
+    _ => ["#ff1400", "#ff6600", "#ffcc00"],
+  }
+  .map(hex_to_rgb);
+  let n = 0.65 * fire_noise(current * 12.0) + 0.35 * fire_noise(current * 29.0 + 1000.0);
+  let heat = if params["mode"].as_str() == Some("steady") {
+    (0.5 + (n - 0.5) * 1.2).clamp(0.0, 1.0)
+  } else {
+    let p = if duration > 0.0 {
+      (current / duration).clamp(0.0, 1.0)
+    } else {
+      0.0
+    };
+    (1.25 * (1.0 - p).powf(1.5) + (n - 0.5) * 0.5).clamp(0.0, 1.25)
+  };
+  if heat <= 0.5 {
+    mix(deep, mid, heat * 2.0)
+  } else if heat <= 1.0 {
+    mix(mid, light, (heat - 0.5) * 2.0)
+  } else {
+    mix(light, [255, 255, 255], (heat - 1.0) * 2.4)
+  }
+}
+
 pub fn compute_color(effects: &[SyncEffect], time: f64) -> Option<[u8; 3]> {
   let effect = effects.iter().find(|e| time >= e.from && time <= e.to)?;
 
@@ -93,8 +147,35 @@ pub fn compute_color(effects: &[SyncEffect], time: f64) -> Option<[u8; 3]> {
     EffectType::Color => handle_color(&effect.params),
     EffectType::Fade => handle_fade(&effect.params, duration, current),
     EffectType::Flash => handle_flash(&effect.params, current),
+    EffectType::Fire => handle_fire(&effect.params, duration, current),
     EffectType::Blackout => [0, 0, 0],
   };
 
   Some(color)
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use serde_json::json;
+
+  #[test]
+  fn fire_matches_the_editor_preview() {
+    let burst: Vec<String> = [0.0, 0.4, 1.3, 2.9]
+      .iter()
+      .map(|&t| rgb_to_hex(handle_fire(&json!({}), 3.0, t)))
+      .collect();
+    assert_eq!(burst, ["#ffd323", "#ffc100", "#ff6400", "#ff1400"]);
+    let steady: Vec<String> = [0.1, 0.77, 5.2]
+      .iter()
+      .map(|&t| {
+        rgb_to_hex(handle_fire(
+          &json!({"mode":"steady","shade":"blue"}),
+          10.0,
+          t,
+        ))
+      })
+      .collect();
+    assert_eq!(steady, ["#0047ff", "#0042ff", "#0030ff"]);
+  }
 }
