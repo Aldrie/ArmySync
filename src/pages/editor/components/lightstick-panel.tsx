@@ -10,6 +10,7 @@ import { easeOut } from '../../../lib/animations';
 import { cn } from '../../../lib/cn';
 import { useBleStore } from '../../../stores/ble-store';
 import { useTransientTime } from '../../../stores/use-transient-time';
+import PluginsSection from '../plugins/plugins-section';
 import RemoteSection from '../remote/remote-section';
 
 const FRAME_RATE = 24;
@@ -17,10 +18,12 @@ const FRAME_RATE = 24;
 export default function LightstickPanel() {
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLSpanElement>(null);
-  const [openSection, setOpenSection] = useState<'preview' | 'remote'>(
-    'preview',
-  );
+  const [openSection, setOpenSection] = useState<
+    'preview' | 'remote' | 'plugins'
+  >('preview');
   const previewOpen = openSection === 'preview';
+  const toggle = (section: 'remote' | 'plugins') =>
+    setOpenSection(openSection === section ? 'preview' : section);
 
   const syncEnabled = useBleStore((s) => s.syncEnabled);
   const setSyncEnabled = useBleStore((s) => s.setSyncEnabled);
@@ -177,8 +180,12 @@ export default function LightstickPanel() {
 
       {previewOpen && <div className="border-t border-border" />}
       <RemoteSection
-        open={!previewOpen}
-        onToggle={() => setOpenSection(previewOpen ? 'remote' : 'preview')}
+        open={openSection === 'remote'}
+        onToggle={() => toggle('remote')}
+      />
+      <PluginsSection
+        open={openSection === 'plugins'}
+        onToggle={() => toggle('plugins')}
       />
     </div>
   );
