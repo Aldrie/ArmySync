@@ -4,6 +4,7 @@ mod fs;
 mod jellyfin;
 mod library;
 mod menu;
+mod plugins;
 mod remote;
 mod sync;
 
@@ -19,6 +20,7 @@ pub fn run() {
       sync::init(app.handle());
       ble::init(app.handle());
       app.manage(remote::RemoteState::default());
+      plugins::init(app.handle());
       app.manage(jellyfin::JellyfinState::load(app.handle())?);
       Ok(())
     })
@@ -46,6 +48,8 @@ pub fn run() {
       remote::remote_start,
       remote::remote_stop,
       remote::remote_send,
+      plugins::plugin_send,
+      plugins::plugin_server_error,
       jellyfin::jellyfin_status,
       jellyfin::jellyfin_probe,
       jellyfin::jellyfin_login,

@@ -101,12 +101,12 @@ fn lan_ip() -> Result<IpAddr, String> {
 }
 
 #[derive(Default)]
-struct Transport {
+pub(crate) struct Transport {
   last: Option<(bool, f64, f64)>,
 }
 
 impl Transport {
-  fn changed(&mut self, playing: bool, time: f64, now: f64) -> bool {
+  pub(crate) fn changed(&mut self, playing: bool, time: f64, now: f64) -> bool {
     let changed = match self.last {
       None => true,
       Some((was_playing, _, _)) if was_playing != playing => true,

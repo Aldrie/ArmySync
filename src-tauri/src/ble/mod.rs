@@ -57,6 +57,19 @@ pub struct BleState {
   scan_handle: Option<JoinHandle<()>>,
 }
 
+impl BleState {
+  /// Connected devices as (info, delay_ms); None while the device map is busy.
+  pub(crate) fn device_list(&self) -> Option<Vec<(ConnectedDeviceInfo, u32)>> {
+    let connected = self.connected.try_lock().ok()?;
+    Some(
+      connected
+        .values()
+        .map(|d| (d.info.clone(), d.delay_ms))
+        .collect(),
+    )
+  }
+}
+
 pub fn init(app: &AppHandle) {
   let state = BleState {
     adapter: None,
