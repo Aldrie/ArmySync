@@ -21,10 +21,15 @@ interface PluginsState {
   setValue: (id: number, key: string, value: number | string) => void;
 }
 
-const readStored = () =>
+const readStored = (): Promise<Record<string, PluginValues>> =>
   invoke<Record<string, PluginValues> | null>('read_app_json', {
     name: STORED,
-  }).then((stored) => stored ?? {});
+  })
+    .then((stored) => stored ?? {})
+    .catch((e: unknown) => {
+      console.error('Failed to read plugin values:', e);
+      return {};
+    });
 
 const sendValues = (id: number, values: PluginValues) =>
   invoke('plugin_send', { id, message: { type: 'values', values } }).catch(
