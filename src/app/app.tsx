@@ -9,6 +9,7 @@ import LibraryPage from '../pages/library/library-page';
 import PlayerPage from '../pages/player/player-page';
 import { useAppStore } from '../stores/app-store';
 import { useEditorStore } from '../stores/editor-store';
+import '../stores/plugins-store';
 
 function useMenuListener() {
   useEffect(() => {
