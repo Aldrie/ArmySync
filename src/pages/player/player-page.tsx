@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import CastPopover from './components/cast-popover';
 import PlayerLights from './components/player-lights';
 import PlayerVideo from './components/player-video';
+import PluginsPopover from './components/plugins-popover';
 import SticksPopover from './components/sticks-popover';
 import SyncPopover from './components/sync-popover';
 import IconButton from '../../components/icon-button';
@@ -107,6 +108,7 @@ export default function PlayerPage() {
           {modeButton('lights', 'Lights only', <StickIcon />)}
         </div>
         <SticksPopover />
+        <PluginsPopover />
         <SyncPopover />
         <CastPopover />
         <IconButton
