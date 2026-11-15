@@ -1,6 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
-import { PLUGIN_URL, type PluginInfo } from '../domains/plugins/protocol';
+import Switch from './switch';
+import {
+  PLUGIN_URL,
+  type PluginInfo,
+  type PluginValue,
+  type ToggleFieldDescriptor,
+} from '../domains/plugins/protocol';
 import FieldRenderer from '../pages/editor/components/fields/field-renderer';
 import { usePluginsStore } from '../stores/plugins-store';
 
@@ -20,7 +26,7 @@ function PixelStrip({ id }: { id: number }) {
     });
   }, [colors]);
 
-  if (!colors) return null;
+  if (!colors?.length) return null;
   return (
     <canvas
       ref={ref}
@@ -30,6 +36,30 @@ function PixelStrip({ id }: { id: number }) {
       height={LED_PX}
       className="h-3 w-full rounded-sm bg-black [image-rendering:pixelated]"
     />
+  );
+}
+
+function ToggleField({
+  field,
+  value,
+  onChange,
+}: {
+  field: ToggleFieldDescriptor;
+  value: PluginValue | undefined;
+  onChange: (value: boolean) => void;
+}) {
+  const label = useId();
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span id={label} className="text-xs text-on-surface-variant">
+        {field.label}
+      </span>
+      <Switch
+        checked={typeof value === 'boolean' ? value : field.default}
+        onChange={onChange}
+        labelledBy={label}
+      />
+    </div>
   );
 }
 
@@ -45,16 +75,25 @@ function PluginCard({ plugin }: { plugin: PluginInfo }) {
           {plugin.name}
         </span>
       </div>
-      {plugin.fields.map((field) => (
-        <FieldRenderer
-          key={field.key}
-          field={field}
-          value={values?.[field.key]}
-          onChange={(key, value) =>
-            setValue(plugin.id, key, value as number | string)
-          }
-        />
-      ))}
+      {plugin.fields.map((field) =>
+        field.type === 'toggle' ? (
+          <ToggleField
+            key={field.key}
+            field={field}
+            value={values?.[field.key]}
+            onChange={(value) => setValue(plugin.id, field.key, value)}
+          />
+        ) : (
+          <FieldRenderer
+            key={field.key}
+            field={field}
+            value={values?.[field.key]}
+            onChange={(key, value) =>
+              setValue(plugin.id, key, value as PluginValue)
+            }
+          />
+        ),
+      )}
       <PixelStrip id={plugin.id} />
     </div>
   );

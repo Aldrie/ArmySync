@@ -1,4 +1,5 @@
 export type Field =
+  | { key: string; label: string; type: 'toggle'; default: boolean }
   | {
       key: string;
       label: string;
@@ -36,7 +37,7 @@ export interface Transport {
   at: number;
 }
 
-export type Values = Record<string, number | string>;
+export type Values = Record<string, number | string | boolean>;
 
 export interface Frame {
   time: number;

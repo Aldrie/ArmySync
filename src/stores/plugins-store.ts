@@ -7,6 +7,7 @@ import {
   parsePixels,
   parseRegister,
   type PluginInfo,
+  type PluginValue,
   type PluginValues,
   valuesFor,
 } from '../domains/plugins/protocol';
@@ -18,7 +19,7 @@ interface PluginsState {
   values: Record<number, PluginValues>;
   pixels: Record<number, string[]>;
   error: string | null;
-  setValue: (id: number, key: string, value: number | string) => void;
+  setValue: (id: number, key: string, value: PluginValue) => void;
 }
 
 const readStored = (): Promise<Record<string, PluginValues>> =>

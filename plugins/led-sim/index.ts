@@ -151,6 +151,7 @@ const plugin = connect({
       max: 500,
       step: 1,
     },
+    { key: 'preview', label: 'Preview', type: 'toggle', default: true },
     {
       key: 'leds',
       label: 'LEDs',
@@ -163,7 +164,17 @@ const plugin = connect({
   ],
 });
 
+let previewing = false;
+
 plugin.onFrame(60, (frame) => {
   const count = clamp(Math.round(Number(frame.values.leds) || 60), 1, 1024);
-  plugin.pixels(render(frame, count).map(toHex));
+  const colors = render(frame, count);
+  // The real strip will take `colors` here every frame; the preview is only the app's copy.
+  if (frame.values.preview !== false) {
+    previewing = true;
+    plugin.pixels(colors.map(toHex));
+  } else if (previewing) {
+    previewing = false;
+    plugin.pixels([]);
+  }
 });

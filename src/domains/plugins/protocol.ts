@@ -3,8 +3,19 @@ import type {
   SelectFieldDescriptor,
 } from '../effects/types';
 
-export type PluginField = NumberFieldDescriptor | SelectFieldDescriptor;
-export type PluginValues = Record<string, number | string>;
+export interface ToggleFieldDescriptor {
+  key: string;
+  label: string;
+  type: 'toggle';
+  default: boolean;
+}
+
+export type PluginField =
+  | NumberFieldDescriptor
+  | SelectFieldDescriptor
+  | ToggleFieldDescriptor;
+export type PluginValue = number | string | boolean;
+export type PluginValues = Record<string, PluginValue>;
 
 export interface PluginInfo {
   id: number;
@@ -33,6 +44,7 @@ const isOption = (v: unknown) =>
 
 function isField(v: unknown): v is PluginField {
   if (!isObject(v) || !isText(v.key) || !isText(v.label)) return false;
+  if (v.type === 'toggle') return typeof v.default === 'boolean';
   if (v.type === 'number')
     return (
       isNumber(v.default) &&
@@ -65,7 +77,9 @@ export function parsePixels(colors: unknown): string[] | null {
     : null;
 }
 
-function storedValue(field: PluginField, value: unknown) {
+function storedValue(field: PluginField, value: unknown): PluginValue {
+  if (field.type === 'toggle')
+    return typeof value === 'boolean' ? value : field.default;
   if (field.type === 'number') return isNumber(value) ? value : field.default;
   return field.options.some((o) => o.value === value)
     ? (value as string)

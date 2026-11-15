@@ -27,7 +27,27 @@ const mode: PluginField = {
   ],
 };
 
+const preview: PluginField = {
+  key: 'preview',
+  label: 'Preview',
+  type: 'toggle',
+  default: true,
+};
+
 describe('parseRegister', () => {
+  it('accepts a toggle field', () => {
+    expect(
+      parseRegister({ id: 1, name: 'Strip', fields: [preview] })?.fields,
+    ).toEqual([preview]);
+    expect(
+      parseRegister({
+        id: 1,
+        name: 'Strip',
+        fields: [{ ...preview, default: 'yes' }],
+      }),
+    ).toBeNull();
+  });
+
   it('accepts number and select fields', () => {
     expect(
       parseRegister({ id: 3, name: 'Strip', fields: [delay, mode] }),
@@ -76,5 +96,9 @@ describe('valuesFor', () => {
       mode: 'bar',
     });
     expect(valuesFor([delay], undefined)).toEqual({ delayMs: 0 });
+    expect(valuesFor([preview], { preview: false })).toEqual({
+      preview: false,
+    });
+    expect(valuesFor([preview], { preview: 0 })).toEqual({ preview: true });
   });
 });

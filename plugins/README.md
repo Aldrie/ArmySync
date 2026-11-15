@@ -10,8 +10,8 @@ bun plugins/led-sim/index.ts
 
 Plugin → app:
 
-- `{ "type": "register", "name": "...", "fields": [...] }`: first message. `fields` are `number` or `select` fields (same shape as effect fields); the app draws them and remembers their values by plugin name.
-- `{ "type": "pixels", "colors": ["#rrggbb", ...] }`: up to 1024 colors, drawn as a simulated strip under the plugin.
+- `{ "type": "register", "name": "...", "fields": [...] }`: first message. `fields` are `number`, `select` or `toggle` (`{ key, label, type: "toggle", default: true }`) fields; the app draws them and remembers their values by plugin name.
+- `{ "type": "pixels", "colors": ["#rrggbb", ...] }`: up to 1024 colors, drawn as a simulated strip under the plugin. `colors: []` hides the strip; a plugin with a preview switch sends that once when it's turned off, then stops sending.
 
 App → plugin (after `register`, then whenever they change):
 
