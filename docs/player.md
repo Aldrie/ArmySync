@@ -2,6 +2,10 @@
 
 The Player plays a show with its lights, either with the video or with the lights alone, and it can follow a show playing on your Jellyfin TV.
 
+<p align="center">
+  <img src="player-lights.png" alt="The Player in Lights only view with two connected Army Bombs" width="100%" />
+</p>
+
 ## Open a show
 
 Hit Play on a project in the [library](library.md). The Player opens the project's video. Use the back arrow at the top left to return to the library, or the pencil button to open the same show in the [editor](editor.md).

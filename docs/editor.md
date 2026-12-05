@@ -2,6 +2,10 @@
 
 The Editor is where you program a light show: place effects on a timeline that runs alongside the song's video and waveform, and see what the Army Bomb will do in the preview.
 
+<p align="center">
+  <img src="image.png" alt="The editor" width="100%" />
+</p>
+
 ## Layout
 
 - **Effects sidebar (left):** the effect palette at the top, and the Properties panel for the selected effect below it. The project name is at the top, with a small dot when there are unsaved changes.

@@ -2,6 +2,10 @@
 
 ArmySync connects to real Army Bomb lightsticks over Bluetooth and sends each connected stick the color its effects produce at the current video time.
 
+<p align="center">
+  <img src="lightsticks.png" alt="Connected lightsticks in the Player" width="100%" />
+</p>
+
 ## Supported models
 
 | Model | How it is found |

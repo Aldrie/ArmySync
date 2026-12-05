@@ -2,6 +2,10 @@
 
 The Library is the home screen where you create, open, play and organize your songs. Each song (a project) pairs one video or audio file with its lightstick effects.
 
+<p align="center">
+  <img src="library.png" alt="The library with playlists" width="100%" />
+</p>
+
 ## Create a project
 
 1. Click **New Project**.

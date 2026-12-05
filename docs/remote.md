@@ -2,6 +2,10 @@
 
 The Phone Remote turns your phone into a controller for the show: hold colored pads to record light effects while the video plays, scrub the timeline, and fine-tune timing. Everything you record lands in the editor on your Mac.
 
+<p align="center">
+  <img src="remote.png" alt="The phone remote recording a fire effect" width="100%" />
+</p>
+
 ## Before you start
 
 - Your phone and the Mac must be on the same Wi-Fi network.

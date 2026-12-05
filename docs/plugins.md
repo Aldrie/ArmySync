@@ -2,6 +2,10 @@
 
 Plugins are scripts that run outside the app and follow the show live. Use them to drive hardware the app doesn't know about, such as an LED strip, without touching the app itself.
 
+<p align="center">
+  <img src="plugins.png" alt="Two plugins connected, each with its fields and simulated strip" width="100%" />
+</p>
+
 While a plugin is connected, it shows up in the **Plugins** section of the editor's side panel and in the Player's plugins popover. There you can change its fields and watch the strip it draws.
 
 ## Running the examples

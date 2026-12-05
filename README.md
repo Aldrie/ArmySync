@@ -14,6 +14,16 @@
   <img src="docs/image.png" alt="ArmySync Editor" width="100%" />
 </p>
 
+## See it in action
+
+A concert on the big screen, with two Army Bombs (SE and V4) and LED strips, all synced by ArmySync.
+
+<p align="center">
+  <a href="https://www.tiktok.com/@aldrie_/video/7715168366532496660">
+    <img src="docs/demo.png" alt="Watch ArmySync running a concert at home on TikTok" width="280" />
+  </a>
+</p>
+
 ## Features
 
 - **[Library](docs/library.md)**: songs from a local file, a YouTube link or your Jellyfin server (streamed, never downloaded), grouped into playlists.
