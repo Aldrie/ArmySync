@@ -3,8 +3,17 @@
 Scripts that run outside the app and follow the show live. They connect to `ws://127.0.0.1:47475/plugin` (this Mac only) and show up in the **Plugins** section of the editor's side panel while connected.
 
 ```sh
-bun plugins/led-sim/index.ts
+npm install --prefix plugins/led-sim
+npm install --prefix plugins/ble-strip
+pnpm start:plugins
 ```
+
+`pnpm start:plugins` runs both plugins; Ctrl+C stops both. Each keeps retrying quietly while its strip is off.
+
+- `led-sim` also drives a real strip through an Arduino running `led-arduino/led-arduino.ino` (Adalight frames at 1 Mbaud, acked with `k`), found on the first `/dev/cu.usbserial*` or `/dev/cu.usbmodem*` port. Set **LEDs** to the strip's pixel count (max 150).
+- `ble-strip` drives a Bluetooth RGB strip that shows one color at a time (ELK-BLEDOM "07" controllers named `LEDBLE*`, `7E 07 05 03 RR GG BB 10 EF` on `FFE1`). It sends at most 30 colors a second, only when the color changes.
+
+Both render effects with `sdk/render.ts`, so the fire and brightness settings look the same on each strip.
 
 ## Protocol (JSON over WebSocket)
 
