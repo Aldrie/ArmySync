@@ -17,6 +17,7 @@ describe('effectAt', () => {
       effect: fire,
       progress: 0.5,
       next: green,
+      previous: null,
     });
   });
 
@@ -24,12 +25,14 @@ describe('effectAt', () => {
     expect(effectAt([fire, late], 12).next).toBeNull();
   });
 
-  it('returns nothing between effects', () => {
-    expect(effectAt([fire], 20)).toEqual({
+  it('returns only the last effect that ended between effects', () => {
+    expect(effectAt([late, fire, green], 20)).toEqual({
       effect: null,
       progress: 0,
       next: null,
+      previous: green,
     });
+    expect(effectAt([fire], 5).previous).toBeNull();
   });
 });
 

@@ -45,6 +45,8 @@ export interface Frame {
   effect: Effect | null;
   progress: number;
   next: Effect | null;
+  // Last effect that ended before now, only while nothing plays (lets effects linger past their end).
+  previous: Effect | null;
   values: Values;
   devices: Device[];
 }
@@ -55,7 +57,13 @@ const RETRY_MS = 1000;
 
 export function effectAt(effects: Effect[], time: number) {
   const effect = effects.find((e) => time >= e.from && time <= e.to) ?? null;
-  if (!effect) return { effect, progress: 0, next: null };
+  if (!effect) {
+    const previous = effects.reduce<Effect | null>(
+      (last, e) => (e.to < time && (!last || e.to > last.to) ? e : last),
+      null,
+    );
+    return { effect, progress: 0, next: null, previous };
+  }
   const length = effect.to - effect.from;
   const progress =
     length > 0 ? Math.min(1, Math.max(0, (time - effect.from) / length)) : 0;
@@ -63,7 +71,7 @@ export function effectAt(effects: Effect[], time: number) {
     effects
       .filter((e) => e !== effect && Math.abs(e.from - effect.to) <= NEXT_GAP_S)
       .sort((a, b) => a.from - b.from)[0] ?? null;
-  return { effect, progress, next };
+  return { effect, progress, next, previous: null };
 }
 
 // Looks ahead by delayMs while playing so the hardware lands on time, like the lightsticks' per-device delay.
