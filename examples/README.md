@@ -1,6 +1,6 @@
-# ArmySync plugins
+# Plugin examples
 
-Scripts that run outside the app and follow the show live. They connect to `ws://127.0.0.1:47475/plugin` (this Mac only) and show up in the **Plugins** section of the editor's side panel while connected.
+Working plugins for ArmySync. To learn how plugins work and how to write your own, see [docs/plugins.md](../docs/plugins.md).
 
 ```sh
 npm install --prefix examples/led-sim
@@ -8,29 +8,50 @@ npm install --prefix examples/ble-strip
 pnpm start:plugins
 ```
 
-`pnpm start:plugins` runs both plugins; Ctrl+C stops both. Each keeps retrying quietly while its strip is off.
+| Folder | What it is |
+|--------|------------|
+| `sdk/` | `armysync.ts` (connection and clock) and `render.ts` (effects → colors, shared by both strips) |
+| `led-sim/` | Simulated strip in the app, plus a real addressable strip through an Arduino |
+| `led-arduino/` | Arduino firmware for `led-sim` |
+| `ble-strip/` | Bluetooth RGB strip, one color at a time |
 
-- `led-sim` also drives a real strip through an Arduino running `led-arduino/led-arduino.ino` (Adalight frames at 1 Mbaud, acked with `k`), found on the first `/dev/cu.usbserial*` or `/dev/cu.usbmodem*` port. Set **LEDs** to the strip's pixel count (max 150).
-- `ble-strip` drives a Bluetooth RGB strip that shows one color at a time (ELK-BLEDOM "07" controllers named `LEDBLE*`, `7E 07 05 03 RR GG BB 10 EF` on `FFE1`). It sends at most 30 colors a second, only when the color changes.
+## Addressable strip through an Arduino (`led-sim` + `led-arduino`)
 
-Both render effects with `sdk/render.ts`, so the fire and brightness settings look the same on each strip.
+Tested with a 12 V WS2811 strip (3 LEDs per pixel, 400 kHz, BRG color order) and an Arduino Uno clone.
 
-## Protocol (JSON over WebSocket)
+**Wiring**
 
-Plugin → app:
+- Power supply **+** → strip **12V**
+- Power supply **−** → strip **GND** *and* Arduino **GND** (split this wire: the grounds must be shared)
+- Arduino **pin 6** → strip **DIN** (a 330 Ω resistor in series is recommended)
+- Arduino → Mac over USB (powers the board and carries the frames)
 
-- `{ "type": "register", "name": "...", "fields": [...] }`: first message. `fields` are `number`, `select` or `toggle` (`{ key, label, type: "toggle", default: true }`) fields; the app draws them and remembers their values by plugin name.
-- `{ "type": "pixels", "colors": ["#rrggbb", ...] }`: up to 1024 colors, drawn as a simulated strip under the plugin. `colors: []` hides the strip; a plugin with a preview switch sends that once when it's turned off, then stops sending.
+Never power the strip from the Arduino's 5V pin.
 
-App → plugin (after `register`, then whenever they change):
+**Firmware**
 
-- `{ "type": "effects", "effects": [{ "from", "to", "type", "params" }] }`
-- `{ "type": "transport", "playing", "songTime", "at" }`: `at` is Unix ms; the song time now is `songTime + (Date.now() - at) / 1000` while playing.
-- `{ "type": "devices", "devices": [{ "id", "name", "deviceType", "delayMs" }] }`
-- `{ "type": "values", "values": { "key": value } }`
+```sh
+brew install arduino-cli
+arduino-cli core install arduino:avr
+arduino-cli lib install FastLED
+cd examples/led-arduino
+arduino-cli compile --upload -p /dev/cu.usbserial-XXXX --fqbn arduino:avr:uno .
+```
 
-Connections that send an `Origin` header (browsers) are refused.
+If your strip is a different chip or color order, change `WS2811_400` and `BRG` in `led-arduino.ino`. The sketch takes up to 150 pixels (`MAX_LEDS`).
 
-## SDK
+**How it talks**
 
-`sdk/armysync.ts` wraps the socket: `connect({ name, fields })` returns `frame()`, `onFrame(fps, cb)` and `pixels(colors)`. A `delayMs` number field, if declared, makes frames look ahead by that much while playing. It reconnects on its own when the app restarts.
+The plugin finds the first `/dev/cu.usbserial*` or `/dev/cu.usbmodem*` port, so the port name can change between USB sockets. It sends Adalight frames (`Ada`, count, checksum, RGB bytes) at 1 Mbaud. The firmware answers `k` after each `show()`. While FastLED writes to the strip, it turns interrupts off and drops incoming serial bytes, so the plugin waits for that ack before it sends the next frame.
+
+In the app, set **LEDs** to the strip's pixel count (not its LED count) and tune **Delay** until the strip lands with the lightsticks.
+
+## Bluetooth RGB strip (`ble-strip`)
+
+For cheap RGB strips driven by ELK-BLEDOM "07" controllers, which advertise as `LEDBLE*`. The whole strip shows one color, so fire becomes a single flickering color.
+
+- Connects to the first `LEDBLE*` device it sees and reconnects when the device drops.
+- Writes `7E 07 05 03 RR GG BB 10 EF` without response to characteristic `FFE1` (service `FFE0`), after a power-on `7E 07 04 FF 00 01 02 01 EF`.
+- Sends at most 30 colors a second, and only when the color changes. The lightsticks use the same cap, so the strip doesn't crowd them on the radio.
+
+On macOS, the first run asks for Bluetooth permission for your terminal app.
