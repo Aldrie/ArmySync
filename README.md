@@ -16,13 +16,12 @@
 
 ## Features
 
-- **Library** — Songs from a local video or audio file, a YouTube link, or your Jellyfin server (streamed, never downloaded), grouped into playlists
-- **Timeline Editor** — Drag-and-drop effects over the video and its waveform, with undo/redo, copy/paste and multi-select
-- **4 Effect Types** — Static Color, Color Fade, Strobe/Flash (BPM-based with tap sync) and Blackout
-- **Player** — Watch a show full screen, or switch to Lights only for a music-player view; fine-tune the sync offset on the fly
-- **Follow your TV** — Play a show on a Jellyfin device (Android TV, web) and the lights follow it: play, pause, seek and video changes. Start it from the Mac or from the TV
-- **Phone Remote** — Record effects live from your phone by holding color pads, scrub the timeline, start with a 3 s sync countdown and calibrate latency
-- **Bluetooth Lightsticks** — Connect real Army Bombs (V4, V3, SE, Multi) with per-device latency compensation; the preview shows the sticks you have connected
+- **[Library](docs/library.md)**: songs from a local file, a YouTube link or your Jellyfin server (streamed, never downloaded), grouped into playlists.
+- **[Editor](docs/editor.md)**: drag effects onto a timeline over the video and its waveform. Includes undo/redo, copy/paste and multi-select. Effects: Static Color, Color Fade, Strobe/Flash (BPM with tap sync), Fire and Blackout.
+- **[Player](docs/player.md)**: full screen or lights-only view, with live sync offset. With *Follow your TV*, the lights follow a Jellyfin device (Android TV, web) through play, pause, seek and video changes.
+- **[Phone Remote](docs/remote.md)**: record effects live by holding color pads, scrub the timeline, start with a sync countdown and calibrate latency.
+- **[Bluetooth Lightsticks](docs/lightsticks.md)**: real Army Bombs (V4, V3, SE, Multi) with per-device latency compensation.
+- **[Plugins](docs/plugins.md)**: scripts that follow the show live and drive other hardware. The [examples](examples/) run an addressable LED strip through an Arduino and a Bluetooth RGB strip.
 
 <p align="center">
   <img src="docs/player.png" alt="ArmySync Player" width="100%" />
@@ -30,33 +29,12 @@
 
 ## How to Use
 
-1. **Add a song** — In the library, click "New Project" and pick a file, a YouTube URL or a Jellyfin video
-2. **Program the lights** — Drag effects onto the timeline, or record them live from the phone remote
-3. **Connect your Army Bombs** — Open Devices, scan and connect; adjust each device's delay if it lags
-4. **Play** — Hit Play in the library to open the Player, or use Cast in the Player to follow a Jellyfin device
+1. **Add a song**: in the library, click "New Project" and pick a file, a YouTube URL or a Jellyfin video.
+2. **Program the lights**: drag effects onto the timeline, or record them live from the phone remote.
+3. **Connect your Army Bombs**: open Devices, scan and connect. If a device lags, adjust its delay.
+4. **Play**: hit Play in the library to open the Player, or use Cast in the Player to follow a Jellyfin device.
 
-## Keyboard Shortcuts
-
-**Editor**
-
-| Key | Action |
-|-----|--------|
-| `Space` | Play / Pause |
-| `←` / `→` (`Shift` for larger step) | Seek |
-| `↑` / `↓` | Volume |
-| `Cmd+Z` / `Cmd+Shift+Z` | Undo / Redo |
-| `Cmd+C` / `Cmd+V` / `Cmd+D` | Copy / Paste / Duplicate |
-| `Delete` / `Backspace` | Delete selection |
-| `Cmd+S` | Save |
-
-**Player**
-
-| Key | Action |
-|-----|--------|
-| `Space` | Play / Pause |
-| `←` / `→` | Seek 10 s |
-| `,` / `.` (`Shift` for 50 ms) | Lights 10 ms earlier / later |
-| `F` | Full screen |
+Keyboard shortcuts are listed in the [Editor](docs/editor.md) and [Player](docs/player.md) docs.
 
 ## Tech Stack
 
@@ -83,6 +61,7 @@ pnpm tauri dev
 | Command | Description |
 |---------|-------------|
 | `pnpm tauri dev` | Start the app in dev mode |
+| `pnpm start:plugins` | Run the example plugins ([setup](examples/README.md)) |
 | `pnpm build` | Build for production |
 | `pnpm test` | Run the tests |
 | `pnpm check` | Type-check, lint and Rust format check |
