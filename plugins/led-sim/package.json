@@ -1,0 +1,8 @@
+{
+  "name": "armysync-led-sim",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "serialport": "^13.0.0"
+  }
+}
