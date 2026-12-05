@@ -3,8 +3,8 @@
 Scripts that run outside the app and follow the show live. They connect to `ws://127.0.0.1:47475/plugin` (this Mac only) and show up in the **Plugins** section of the editor's side panel while connected.
 
 ```sh
-npm install --prefix plugins/led-sim
-npm install --prefix plugins/ble-strip
+npm install --prefix examples/led-sim
+npm install --prefix examples/ble-strip
 pnpm start:plugins
 ```
 
