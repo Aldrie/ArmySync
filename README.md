@@ -78,6 +78,14 @@ pnpm tauri dev
 | `pnpm rust:lint` | Clippy |
 | `pnpm lint:fix` | ESLint auto-fix |
 
+## Releasing
+
+1. Bump `version` in `src-tauri/tauri.conf.json` and push to `main`.
+2. In GitHub, open **Actions → Release → Run workflow**. It builds macOS (Apple Silicon and Intel), Windows and Linux into a draft release `vX.Y.Z`.
+3. Review the draft under **Releases** and publish it.
+
+Builds aren't code-signed. The first time, macOS blocks the app. Allow it in **System Settings → Privacy & Security → Open Anyway**, or run `xattr -cr /Applications/ArmySync.app`. On Windows, SmartScreen warns. Choose **More info → Run anyway**.
+
 ## Roadmap
 
 - [ ] Release builds via GitHub Releases
